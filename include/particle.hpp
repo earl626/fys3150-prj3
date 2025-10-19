@@ -4,8 +4,7 @@
 #include <stdexcept>
 #include <ostream>
 
-class Particle
-{
+class Particle {
 public:
     double   q;   // charge [e]
     double   m;   // mass   [u]
@@ -14,10 +13,9 @@ public:
     
     Particle(double q_in, double m_in,
              const arma::vec& r_in,
-             const arma::vec& v_in);
+             const arma::vec& v_in)
+            : q(q_in), m(m_in), r(r_in), v(v_in);
 };
-
-std::ostream& operator<<(std::ostream& os, const Particle& p);
 
 #define PARTICLE_H
 #endif

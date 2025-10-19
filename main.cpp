@@ -3,11 +3,6 @@
 
 using namespace std;
 
-int main()
-{
-    Particle p(1.0, 1.0,
-               {1.0, 1.0, 1.0},
-               {1.0, 1.0, 1.0});
+int main() {
     
-    cout << p;
 }
