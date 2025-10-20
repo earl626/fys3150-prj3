@@ -14,7 +14,7 @@ public:
     Particle(double q_in, double m_in,
              const arma::vec& r_in,
              const arma::vec& v_in)
-            : q(q_in), m(m_in), r(r_in), v(v_in);
+            : q(q_in), m(m_in), r(r_in), v(v_in) {};
 };
 
 #define PARTICLE_H

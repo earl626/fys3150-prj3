@@ -3,7 +3,7 @@
 #include <vector>
 #include <armadillo>
 
-#include "Particle.hpp"
+#include "particle.hpp"
 
 class PenningTrap {
 public:
@@ -18,7 +18,7 @@ public:
     std::vector<Particle> particles;
     
     // Constructor
-    PenningTrap(double B0_in, double V0_in, double d_in);
+    PenningTrap(double B0_in, double V0_in, double d_in, bool interactions);
     
     // Add a particle to the trap
     void add_particle(const Particle& p_in);
@@ -48,7 +48,7 @@ public:
     void evolve_RK4(double dt);
     
 private:
-    static const double ke = 1.38935333e5; // Coulomb constant [(u * (MUm)^3) / ((MUs)^2 * e^2)]
+    static constexpr double ke = 1.38935333e5; // Coulomb constant [(u * (MUm)^3) / ((MUs)^2 * e^2)]
 };
 
 #define PENNING_TRAP_H

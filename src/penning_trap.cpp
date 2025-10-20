@@ -1,7 +1,7 @@
 
 #include <cmath>
 
-#include "PenningTrap.hpp"
+#include "penning_trap.hpp"
 
 using namespace std;
 
@@ -48,7 +48,7 @@ arma::vec PenningTrap::force_particle(int i, int j) const {
 
 arma::vec PenningTrap::total_force_external(int i) const {
     const arma::vec E = external_E_field(particles[i].r);
-    const arma::vec B = external_B_field(particles[i].r);
+    const arma::vec B = external_B_field();
     return particles[i].q * (E + arma::cross(particles[i].v, B)); // Lorentz force
 }
 
