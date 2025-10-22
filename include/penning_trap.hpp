@@ -2,8 +2,11 @@
 
 #include <vector>
 #include <armadillo>
+#include <random>
 
 #include "particle.hpp"
+
+#define DEFAULT_CAPACITY 128 // Default Particle Capacity (reserved memory)
 
 class PenningTrap {
 public:
@@ -22,13 +25,27 @@ public:
     std::vector<Particle> particles; // Particles inside the trap
     
     // Constructor
+    // Preallocate memory for the vectors
     PenningTrap(double B0_in, double V0_in, double d_in, double T_in,
                 int step_count_in, bool interactions, bool tdE,
                 double f_in=0.0, double omega_v_in=0.0)
             : B0(B0_in), V0(V0_in), d(d_in), f(f_in), omega_v(omega_v_in),
               T(T_in), step_count(step_count_in),
               interactions_enabled(interactions), time_dependent_E(tdE),
-              particles(), dt(T/step_count), t(0.0), step_counter(0) {}
+              particles(),
+              dt(T/step_count), t(0.0), step_counter(0),
+              r0(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              v0(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kr1(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kv1(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kr2(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kv2(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kr3(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kv3(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kr4(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
+              kv4(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)), escaped_count(0) {
+        particles.reserve(DEFAULT_CAPACITY);
+    }
     
     // Add a particle to the trap
     void add_particle(const Particle& p_in);
@@ -58,7 +75,8 @@ public:
     // and velocities sampled from normal distributions
     // Position and velocity scaled by traps characteristic dimension d
     void populate_random(int N, double q, double m,
-                         double length_scale, double velocity_scale);
+                         double length_scale, double velocity_scale,
+                         std::mt19937_64& rng);
     
     // Fraction of particles still trapped at time t
     double fraction_trapped() const;
@@ -78,6 +96,9 @@ public:
     // Check to see if the simulation has finished
     bool finished() { return step_counter > step_count; }
     
+    // Reset function to reset trap so we can reuse its memory
+    void reset();
+    
 private:
     static constexpr double ke = 1.38935333e5; // Coulomb constant [(u * (MUm)^3) / ((MUs)^2 * e^2)]
     
@@ -89,6 +110,8 @@ private:
     // This way we reduce overhead during simulation
     std::vector<arma::vec> r0, v0;
     std::vector<arma::vec> kr1, kv1, kr2, kv2, kr3, kv3, kr4, kv4;
+    
+    int escaped_count; // Added in the nick of time
 };
 
 #define PENNING_TRAP_H

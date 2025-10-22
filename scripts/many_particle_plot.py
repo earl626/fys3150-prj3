@@ -4,6 +4,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 #
+# Set the file_name to the name of the input file (without the number and extention)
+#
+
+name1 = "resonance_scan_"
+name2 = "resonance_zoom_without_coulomb_"
+name3 = "resonance_zoom_with_coulomb_"
+
+file_name = name3
+
+#
 # Get path to the input files
 #
 
@@ -18,7 +28,7 @@ while not os.path.isdir(folder_path):
 # Get the name of the three files we're after
 #
 
-files = [(folder_path + f) for f in os.listdir(folder_path) if f.startswith("trapped_fraction_amp_")]
+files = [(folder_path + f) for f in os.listdir(folder_path) if f.startswith(file_name)]
 
 file1 = files[0]
 file2 = files[1]
@@ -52,11 +62,11 @@ plt.plot(freq07, frac07, label="f = 0.7", lw=2, linestyle=":")
 
 plt.xlabel("Applied angular frequency")
 plt.ylabel("Fraction of particles still trapped after 500 microseconds")
-plt.title("Resonance scan of Penning trap (100 Ca+ ions, no Coulomb)")
+plt.title("Resonance scan of Penning trap (100 Ca+ ions, With Coulomb)")
 plt.legend()
 plt.grid(True)
 plt.ylim(0,1.05)
 
-output_name = folder_path + "fraction_trapped_vs_frequency.pdf"
+output_name = folder_path + file_name + ".pdf"
 plt.savefig(output_name)
 plt.show()

@@ -7,15 +7,25 @@ using namespace std;
 
 void PenningTrap::add_particle(const Particle& p_in) {
     particles.push_back(p_in);
+    size_t n = particles.size();
     
-    // Resize memory for RK4
-    // TODO: optimize this resize routine
-    int n = particles.size();
-    r0.resize(n); v0.resize(n);
-    kr1.resize(n); kv1.resize(n);
-    kr2.resize(n); kv2.resize(n);
-    kr3.resize(n); kv3.resize(n);
-    kr4.resize(n); kv4.resize(n);
+    if (n > r0.size()) {
+        size_t new_n = 2*n;
+        r0.resize(new_n, arma::vec(3, arma::fill::zeros));
+        v0.resize(new_n, arma::vec(3, arma::fill::zeros));
+        
+        kr1.resize(new_n, arma::vec(3, arma::fill::zeros));
+        kv1.resize(new_n, arma::vec(3, arma::fill::zeros));
+        
+        kr2.resize(new_n, arma::vec(3, arma::fill::zeros));
+        kv2.resize(new_n, arma::vec(3, arma::fill::zeros));
+        
+        kr3.resize(new_n, arma::vec(3, arma::fill::zeros));
+        kv3.resize(new_n, arma::vec(3, arma::fill::zeros));
+        
+        kr4.resize(new_n, arma::vec(3, arma::fill::zeros));
+        kv4.resize(new_n, arma::vec(3, arma::fill::zeros));        
+    }
 }
 
 arma::vec PenningTrap::external_E_field(const arma::vec& r) const {
@@ -90,10 +100,19 @@ int PenningTrap::count_particles_inside() const {
 }
 
 void PenningTrap::populate_random(int N, double q, double m,
-                                  double length_scale, double velocity_scale) {
+                                  double length_scale, double velocity_scale,
+                                  mt19937_64& rng) {
+    // Currently using rng for thread safety
+    
+    normal_distribution<double> pos_dist(0.0, length_scale * d);
+    normal_distribution<double> vel_dist(0.0, velocity_scale * d);
+    
     for (int i = 0; i < N; i++) {
-        arma::vec r = arma::vec(3).randn() * length_scale * d;
-        arma::vec v = arma::vec(3).randn() * velocity_scale * d;
+        // arma::vec r = arma::vec(3).randn() * length_scale * d;
+        // arma::vec v = arma::vec(3).randn() * velocity_scale * d;
+        
+        arma::vec r = {pos_dist(rng), pos_dist(rng), pos_dist(rng)};
+        arma::vec v = {vel_dist(rng), vel_dist(rng), vel_dist(rng)};
         
         Particle p(q, m, r, v);
         add_particle(p);
@@ -101,19 +120,33 @@ void PenningTrap::populate_random(int N, double q, double m,
 }
 
 double PenningTrap::fraction_trapped() const {
-    int trapped_count = 0;
-    int total = particles.size();
+    // int trapped_count = 0;
+    // int n = particles.size();
     
-    for (int i = 0; i < total; i++) {
-        double r_norm = arma::norm(particles[i].r);
-        if (r_norm < d) {
-            trapped_count++;
-        }
-    }
+    // for (int i = 0; i < n; i++) {
+    //     double r_norm = arma::norm(particles[i].r);
+    //     if (r_norm < d) {
+    //         trapped_count++;
+    //     }
+    // }
     
-    return ((double)trapped_count) / total;
+    // return ((double)trapped_count) / n;
+    
+    // Assuming all remaining particles are trapped.
+    int trapped_count = static_cast<int>(particles.size());
+    int n = trapped_count + escaped_count;
+    
+    return ((double)trapped_count) / n;
 }
 
+void PenningTrap::reset() {
+    particles.clear();
+    step_counter = 0;
+    escaped_count = 0;
+    t = 0.0;
+}
+
+// TODO: is currently not removing escaped particles
 void PenningTrap::evolve_forward_Euler() {
     step_counter++;
     if (finished()) return;
@@ -221,4 +254,22 @@ void PenningTrap::evolve_RK4() {
         particles[i].r = r0[i] + tmp * (kr1[i] + 2.0*kr2[i] + 2.0*kr3[i] + kr4[i]);
         particles[i].v = v0[i] + tmp * (kv1[i] + 2.0*kv2[i] + 2.0*kv3[i] + kv4[i]);
     }
+    
+    //
+    // Remove escaped particles ( |r| > d )
+    //
+    
+    auto before = particles.size();
+    particles.erase(
+        std::remove_if(
+            particles.begin(), 
+            particles.end(),
+            [this](const Particle& p) {
+                return arma::norm(p.r) > d; 
+            }),
+        particles.end());
+    auto after = particles.size();
+    
+    // increment counter by number removed
+    escaped_count += static_cast<int>(before - after);
 }
