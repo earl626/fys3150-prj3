@@ -2,13 +2,13 @@
 # Penning Trap Simulation — FYS3150 Project 3
 
 ## Overview
-This repository contains the implementation and analysis for **Project 3** in the course *FYS3150 – Computational Physics*.
+This repository contains the implementation for **Project 3** in the course *FYS3150 – Computational Physics*.
 The project explores the dynamics of charged particles confined in a **Penning trap**, using both analytical methods and numerical simulations.
 
 We implement object-oriented C++ code to simulate particle motion under the influence of
 static electric and magnetic fields, as well as Coulomb interactions between particles.
 Numerical integration is performed using both **Forward Euler** and **Runge–Kutta 4 (RK4)** methods,
-with comparisons to analytical solutions where available.
+with comparisons to analytical solutions.
 
 ---
 
@@ -92,7 +92,6 @@ build/run_many_particle_sim 500.0 1.0 1.75 64 resonance_zoom_with_coulomb --enab
 ## Authors
 - *Solveig Juntunen*
 - *Erling Sandbekk*  
-- Group members (if applicable)  
 
 ---
 
@@ -104,8 +103,8 @@ build/run_many_particle_sim 500.0 1.0 1.75 64 resonance_zoom_with_coulomb --enab
 
 # TODO
 
-- Unit TESTS
-- Rewrite code to make use of ODE SOLVER class
-- Update the PenningTrap to handle the history of all the particles at every timestep
-- Add system for parsing and handling program arguments
-- Write DOCUMENTATION for all the functions and their parameters
+- Implement comprehensive **unit tests** to ensure correctness and stability  
+- Refactor code to utilize the **ODE solver class** for integration  
+- Extend **PenningTrap** to record the full history of all particles at each timestep  
+- Add a system for **parsing and handling program arguments**  
+- Write complete **documentation** for all functions, including parameters and usage
