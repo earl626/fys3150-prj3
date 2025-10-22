@@ -1,8 +1,6 @@
 #if !defined(PARTICLE_H)
 
 #include <armadillo>
-#include <stdexcept>
-#include <ostream>
 
 class Particle {
 public:
