@@ -5,26 +5,30 @@
 
 using namespace std;
 
+#include <cmath>
+#include <algorithm> // for std::remove_if
+#include "penning_trap.hpp"
+
 void PenningTrap::add_particle(const Particle& p_in) {
     particles.push_back(p_in);
     size_t n = particles.size();
     
-    if (n > r0.size()) {
-        size_t new_n = 2*n;
-        r0.resize(new_n, arma::vec(3, arma::fill::zeros));
-        v0.resize(new_n, arma::vec(3, arma::fill::zeros));
+    // If we need more columns then grow our buffers
+    if (n > r0.n_cols) {
+        const size_t old_n = r0.n_cols;
+        const size_t new_n = 2 * n;
         
-        kr1.resize(new_n, arma::vec(3, arma::fill::zeros));
-        kv1.resize(new_n, arma::vec(3, arma::fill::zeros));
+        // Local Utility function to grow matrices
+        auto grow = [&](arma::mat& M) {
+            M.resize(3, new_n);                // preserves old
+            M.cols(old_n, new_n - 1).zeros();  // zero the new cols
+        };
         
-        kr2.resize(new_n, arma::vec(3, arma::fill::zeros));
-        kv2.resize(new_n, arma::vec(3, arma::fill::zeros));
-        
-        kr3.resize(new_n, arma::vec(3, arma::fill::zeros));
-        kv3.resize(new_n, arma::vec(3, arma::fill::zeros));
-        
-        kr4.resize(new_n, arma::vec(3, arma::fill::zeros));
-        kv4.resize(new_n, arma::vec(3, arma::fill::zeros));        
+        grow(r0);  grow(v0);
+        grow(kr1); grow(kv1);
+        grow(kr2); grow(kv2);
+        grow(kr3); grow(kv3);
+        grow(kr4); grow(kv4);
     }
 }
 
@@ -157,21 +161,20 @@ void PenningTrap::evolve_forward_Euler() {
     if (n == 0) { return; }
     
     // snapshot original state
-    vector<arma::vec> r0(n), v0(n), a(n);
     for (int i = 0; i < n; i++) {
-        r0[i] = particles[i].r;
-        v0[i] = particles[i].v;
+        r0.col(i) = particles[i].r;
+        v0.col(i) = particles[i].v;
     }
     
     // accelerations from original state
     for (int i = 0; i < n; i++) {
-        a[i] = total_force(i) / particles[i].m;
+        kv1.col(i) = total_force(i) / particles[i].m;
     }
     
     // update all particles using original state
     for (int i = 0; i < n; i++) {
-        particles[i].r = r0[i] + dt * v0[i];
-        particles[i].v = v0[i] + dt * a[i];
+        particles[i].r = r0.col(i) + dt * v0.col(i);
+        particles[i].v = v0.col(i) + dt * kv1.col(i);
     }
 }
 
@@ -190,69 +193,53 @@ void PenningTrap::evolve_RK4() {
     
     // snapshot original state
     // vector<arma::vec> r0(n), v0(n);
-    for (int i = 0; i < n; i++) { r0[i] = particles[i].r; v0[i] = particles[i].v; }
+    for (int i = 0; i < n; i++) { r0.col(i) = particles[i].r; v0.col(i) = particles[i].v; }
     
     // k-arrays
     // vector<arma::vec> kr1(n), kv1(n), kr2(n), kv2(n), kr3(n), kv3(n), kr4(n), kv4(n);
     
     // k1 (at t)
-    for (int i = 0; i < n; i++) {
-        kr1[i] = v0[i];
-    }
-    for (int i = 0; i < n; i++) {
-        kv1[i] = total_force(i) / particles[i].m;
-    }
+    for (int i = 0; i < n; i++) { kr1.col(i) = v0.col(i); }
+    for (int i = 0; i < n; i++) { kv1.col(i) = total_force(i) / particles[i].m; }
     
     // For k2 and k3 set t = t + dt/2
     t = t_half;
     
     // k2 (at t + dt/2, using k1)
     for (int i = 0; i < n; i++) {
-        particles[i].r = r0[i] + 0.5 * dt * kr1[i];
-        particles[i].v = v0[i] + 0.5 * dt * kv1[i];
+        particles[i].r = r0.col(i) + 0.5 * dt * kr1.col(i);
+        particles[i].v = v0.col(i) + 0.5 * dt * kv1.col(i);
     }
-    for (int i = 0; i < n; i++) {
-        kr2[i] = particles[i].v;
-    }
-    for (int i = 0; i < n; i++) {
-        kv2[i] = total_force(i) / particles[i].m;
-    }
+    for (int i = 0; i < n; i++) { kr2.col(i) = particles[i].v; }
+    for (int i = 0; i < n; i++) { kv2.col(i) = total_force(i) / particles[i].m; }
     
     // k3 (at t + dt/2, using k2)
     for (int i = 0; i < n; i++) {
-        particles[i].r = r0[i] + 0.5 * dt * kr2[i];
-        particles[i].v = v0[i] + 0.5 * dt * kv2[i];
+        particles[i].r = r0.col(i) + 0.5 * dt * kr2.col(i);
+        particles[i].v = v0.col(i) + 0.5 * dt * kv2.col(i);
     }
-    for (int i = 0; i < n; i++) {
-        kr3[i] = particles[i].v;
-    }
-    for (int i = 0; i < n; i++) {
-        kv3[i] = total_force(i) / particles[i].m;
-    }
+    for (int i = 0; i < n; i++) { kr3.col(i) = particles[i].v; }
+    for (int i = 0; i < n; i++) { kv3.col(i) = total_force(i) / particles[i].m; }
     
     // For k4 set t = t + dt
     t = t_next;
     
     // k4 (at t + dt, using k3)
     for (int i = 0; i < n; i++) {
-        particles[i].r = r0[i] + dt * kr3[i];
-        particles[i].v = v0[i] + dt * kv3[i];
+        particles[i].r = r0.col(i) + dt * kr3.col(i);
+        particles[i].v = v0.col(i) + dt * kv3.col(i);
     }
-    for (int i = 0; i < n; i++) {
-        kr4[i] = particles[i].v;
-    }
-    for (int i = 0; i < n; i++) {
-        kv4[i] = total_force(i) / particles[i].m;
-    }
+    for (int i = 0; i < n; i++) { kr4.col(i) = particles[i].v; }
+    for (int i = 0; i < n; i++) { kv4.col(i) = total_force(i) / particles[i].m; }
     
     // Set time back to current time
     t = t_current;
     
-    // Final RK4 update: combine all increments
+    // Final RK4 update
     const double tmp = dt / 6.0;
     for (int i = 0; i < n; i++) {
-        particles[i].r = r0[i] + tmp * (kr1[i] + 2.0*kr2[i] + 2.0*kr3[i] + kr4[i]);
-        particles[i].v = v0[i] + tmp * (kv1[i] + 2.0*kv2[i] + 2.0*kv3[i] + kv4[i]);
+        particles[i].r = r0.col(i) + tmp * (kr1.col(i) + 2.0*kr2.col(i) + 2.0*kr3.col(i) + kr4.col(i));
+        particles[i].v = v0.col(i) + tmp * (kv1.col(i) + 2.0*kv2.col(i) + 2.0*kv3.col(i) + kv4.col(i));
     }
     
     //

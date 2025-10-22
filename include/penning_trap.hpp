@@ -34,16 +34,18 @@ public:
               interactions_enabled(interactions), time_dependent_E(tdE),
               particles(),
               dt(T/step_count), t(0.0), step_counter(0),
-              r0(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              v0(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kr1(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kv1(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kr2(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kv2(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kr3(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kv3(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kr4(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)),
-              kv4(DEFAULT_CAPACITY, arma::vec(3, arma::fill::zeros)), escaped_count(0) {
+              r0(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              v0(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kr1(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kv1(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kr2(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kv2(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kr3(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kv3(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kr4(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              kv4(3, DEFAULT_CAPACITY, arma::fill::zeros),
+              escaped_count(0)
+    {
         particles.reserve(DEFAULT_CAPACITY);
     }
     
@@ -106,10 +108,17 @@ private:
     double t;         // current simulation time [MUs]
     int step_counter; // Current step count
     
-    // RK4 preallocated memory optimization
-    // This way we reduce overhead during simulation
-    std::vector<arma::vec> r0, v0;
-    std::vector<arma::vec> kr1, kv1, kr2, kv2, kr3, kv3, kr4, kv4;
+    // RK4 preallocated memory (3 x N; one column per particle) ---
+    arma::mat r0;   // 3 x N
+    arma::mat v0;   // 3 x N
+    arma::mat kr1;  // 3 x N
+    arma::mat kv1;  // 3 x N
+    arma::mat kr2;  // 3 x N
+    arma::mat kv2;  // 3 x N
+    arma::mat kr3;  // 3 x N
+    arma::mat kv3;  // 3 x N
+    arma::mat kr4;  // 3 x N
+    arma::mat kv4;  // 3 x N
     
     int escaped_count; // Added in the nick of time
 };
