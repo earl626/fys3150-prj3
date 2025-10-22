@@ -80,7 +80,11 @@ build/run_many_particle_sim 500.0 0.2 2.5 256 resonance_scan --enable-time-depen
 build/run_many_particle_sim 500.0 1.0 1.75 256 resonance_zoom_without_coulomb --enable-time-dependent-E
 build/run_many_particle_sim 500.0 1.0 1.75 64 resonance_zoom_with_coulomb --enable-interactions --enable-time-dependent-E
 ```
----
+
+### NB!
+
+For the time being some scripts and simulations require modifying variables
+within the file to produce the desired results.
 
 ---
 
@@ -105,6 +109,7 @@ build/run_many_particle_sim 500.0 1.0 1.75 64 resonance_zoom_with_coulomb --enab
 
 - Implement comprehensive **unit tests** to ensure correctness and stability  
 - Refactor code to utilize the **ODE solver class** for integration  
-- Extend **PenningTrap** to record the full history of all particles at each timestep  
+- Extend **PenningTrap** to record the full history of all particles at each timestep
+- Rewrite the **PenningTrap** from using **std::vector<arma::vec>** to using arma::mat (for performance)
 - Add a system for **parsing and handling program arguments**  
 - Write complete **documentation** for all functions, including parameters and usage
