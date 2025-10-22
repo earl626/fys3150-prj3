@@ -110,6 +110,5 @@ within the file to produce the desired results.
 - Implement comprehensive **unit tests** to ensure correctness and stability  
 - Refactor code to utilize the **ODE solver class** for integration  
 - Extend **PenningTrap** to record the full history of all particles at each timestep
-- Rewrite the **PenningTrap** from using **std::vector<arma::vec>** to using arma::mat (for performance)
 - Add a system for **parsing and handling program arguments**  
 - Write complete **documentation** for all functions, including parameters and usage
